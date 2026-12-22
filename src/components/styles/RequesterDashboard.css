@@ -1,0 +1,164 @@
+/* Page background & base typography */
+body {
+  margin: 0;
+  background-color: #f5f5f3;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1a1a1a;
+}
+
+/* Styles your unnamed outer <div> around .filter-container */
+div:has(> .filter-container) {
+  min-height: 100vh;
+  padding: 40px 20px 64px;
+  box-sizing: border-box;
+}
+
+/* Toolbar container */
+.filter-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 28px;
+  padding: 8px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #ecece9;
+  border-radius: 999px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+/* LoadVenues primary pill button */
+.load-venue {
+  margin-right: auto;
+  padding: 11px 22px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #121214;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(18, 18, 20, 0.14);
+  transition: background-color 0.18s ease, transform 0.1s ease;
+}
+
+.load-venue:hover {
+  background-color: #28282b;
+}
+
+.load-venue:active {
+  transform: scale(0.98);
+}
+
+/* Filter pill buttons (All, AUDITORIUM, CLASSROOM) */
+.filter-btn {
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #555555;
+  background-color: #f5f5f3;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+}
+
+.filter-btn:hover {
+  color: #111111;
+  background-color: #eaeae6;
+}
+
+.filter-btn:active {
+  transform: scale(0.97);
+}
+
+/* Highlights the clicked filter while it holds focus */
+.filter-btn:focus {
+  outline: none;
+  color: #111111;
+  background-color: #eaeae6;
+  border-color: #121214;
+}
+
+/* Keyboard focus accessibility */
+.load-venue:focus-visible,
+.filter-btn:focus-visible {
+  outline: 2px solid #521b1b;
+  outline-offset: 2px;
+}
+
+/* Venue cards stack */
+.availableVenues-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Keep cards and .not-found uniformly sized */
+.availableVenues-container > * {
+  width: 100%;
+  max-width: 680px;
+  box-sizing: border-box;
+}
+
+/* Empty / not-found state card */
+.not-found {
+  padding: 56px 24px;
+  text-align: center;
+  background-color: #ffffff;
+  border: 1px dashed #d6d6d2;
+  border-radius: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.not-found p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #666666;
+}
+
+/* Responsive mobile layout */
+@media (max-width: 600px) {
+  div:has(> .filter-container) {
+    padding: 24px 16px 48px;
+  }
+
+  .filter-container {
+    padding: 10px;
+    border-radius: 24px;
+  }
+
+  .load-venue {
+    width: 100%;
+    margin-right: 0;
+    text-align: center;
+  }
+
+  .filter-btn {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .not-found {
+    padding: 40px 20px;
+    border-radius: 24px;
+  }
+}

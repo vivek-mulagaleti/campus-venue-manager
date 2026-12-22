@@ -1,0 +1,122 @@
+.venue-card {
+  /* Layout & Box Model */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 2px;
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  padding: 56px 24px 24px; /* Top space clears the status badge */
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #f0f0f0;
+  border-radius: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 10px 40px rgba(0, 0, 0, 0.06);
+
+  /* Typography */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1a1a1a;
+}
+
+/* Top-Right Badge - Slots available indicator */
+.venue-card::after {
+  content: "5 Slots left";
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #521b1b;
+  padding: 4px 14px;
+  border-radius: 100px;
+}
+
+/* Main venue title */
+.venue-name {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  margin: 0;
+  padding-left: 58px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+/* Circular venue icon */
+.venue-name::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #e63923;
+  background-image: radial-gradient(circle, transparent 40%, rgba(255, 255, 255, 0.15) 100%);
+}
+
+/* Subtitle under venue name */
+.venue-type {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  padding-left: 58px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  font-weight: 400;
+  color: #666666;
+}
+
+/* Right column: Capacity & Block */
+.venue-capacity {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  text-align: right;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #111111;
+}
+
+.venue-block {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  text-align: right;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  font-weight: 400;
+  color: #666666;
+}
+
+/* Full-width dark pill button */
+.venue-request-btn {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #121214;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.1s ease;
+}
+
+.venue-request-btn:hover {
+  background-color: #28282b;
+}
+
+.venue-request-btn:active {
+  transform: scale(0.98);
+}
