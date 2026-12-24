@@ -4,20 +4,21 @@ import VenueCard from "../components/VenueCard";
 import BookingForm from "../components/BookingForm";
 import "../components/styles/RequesterDashboard.css";
 import { mockBooking } from "../data/mockBooking";
+import RequestCard from "../components/RequestCard";
 
 function RequesterDashboard() {
   const [totalVenues, setTotalVenues] = useState(mockVenues);
   const [selectedType, setSelectedType] = useState("ALL");
   const [selectedVenue, setSelectedVenue] = useState(null);
   const [bookings, setBookings] = useState(mockBooking);
+  const [mode, setMode] = useState("VENUES");
 
   function onRequest(venue) {
     setSelectedVenue(venue);
   }
 
   function onSubmitBooking(data) {
-    data.status="PENDING"
-    setBookings([...bookings, data]);
+    setBookings((prev) => [...prev, data]);
     setSelectedVenue(null);
   }
 
@@ -33,27 +34,39 @@ function RequesterDashboard() {
   return (
     <div>
       <div className="filter-container">
-        <button onClick={() => setSelectedType("ALL")} className="filter-btn">
+        <button onClick={() => {setSelectedType("ALL")
+          setMode("VENUES")
+        }} className="filter-btn">
           All
         </button>
         <button
-          onClick={() => setSelectedType("AUDITORIUM")}
+          onClick={() => {setSelectedType("AUDITORIUM")
+            setMode("VENUES")
+          }}
           className="filter-btn"
         >
           AUDITORIUM
         </button>
         <button
-          onClick={() => setSelectedType("CLASSROOM")}
+          onClick={() => {setSelectedType("CLASSROOM")
+            setMode("VENUES")
+          }}
           className="filter-btn"
         >
           CLASSROOM
         </button>
 
-        <button onClick={() => setSelectedType("LAB")} className="filter-btn">
+        <button onClick={() => {setSelectedType("LAB")
+          setMode("VENUES")
+        }} className="filter-btn">
           LAB
         </button>
-      </div>
 
+        <button className="filter-btn" onClick={() => setMode("REQUESTS")}>
+          My Submitted Requests
+        </button>
+      </div>
+    { mode === "VENUES" ? (
       <div className="availableVenues-container">
         {availableVenues.length ? (
           availableVenues.map((venue) => (
@@ -64,16 +77,32 @@ function RequesterDashboard() {
             <p>Venues Not Found</p>
           </div>
         )}
-
-        {selectedVenue ? (
-          <BookingForm
-            venue={selectedVenue}
-            existingBookings={bookings}
-            onSubmitBooking={onSubmitBooking}
-            onCancel={() => setSelectedVenue(null)}
-          />
-        ) : null}
       </div>
+      ) : null
+    }
+      {mode === "REQUESTS" ? (
+        <div className="my-submitted-request-container availableVenues-container">
+          {bookings.length ? (
+            bookings.map((booking) => (
+              <RequestCard key={booking.bookingId} booking={booking} totalVenues={totalVenues}/>
+            ))
+          ) : (
+            <div className="not-found">
+              <p>No Venues Requested</p>
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {selectedVenue ? (
+        <BookingForm
+          key={selectedVenue.id}
+          venue={selectedVenue}
+          existingBookings={bookings}
+          onSubmitBooking={onSubmitBooking}
+          onCancel={() => setSelectedVenue(null)}
+        />
+      ) : null}
     </div>
   );
 }

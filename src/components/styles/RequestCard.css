@@ -1,0 +1,176 @@
+.my-submitted-bookings-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  row-gap: 2px;
+  column-gap: 0;
+  width: 100%;
+  max-width: 680px;
+  padding: 22px 24px 24px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #f0f0f0;
+  border-radius: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 10px 40px rgba(0, 0, 0, 0.06);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1a1a1a;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.my-submitted-bookings-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06), 0 14px 44px rgba(0, 0, 0, 0.08);
+}
+
+/* Row 1 (Left): Target Class pill */
+.my-submitted-bookings-card p:nth-of-type(5) {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  justify-self: start;
+  margin: 0 12px 0 0;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #444444;
+  background-color: #f5f5f3;
+  border: 1px solid #e2e2e0;
+  border-radius: 999px;
+  overflow-wrap: anywhere;
+}
+
+/* Row 1 (Right): Booking status pill */
+.my-submitted-bookings-card p:nth-of-type(4) {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  margin: 0;
+  padding: 5px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background-color: #521b1b;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Row 2: Venue name + circular red icon */
+.my-submitted-bookings-card h2 {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  margin: 18px 0 0 0;
+  padding-left: 58px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.my-submitted-bookings-card h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #e63923;
+  background-image: radial-gradient(circle, transparent 40%, rgba(255, 255, 255, 0.15) 100%);
+}
+
+/* Row 3: Venue block subtitle */
+.my-submitted-bookings-card p:nth-of-type(1) {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0;
+  padding-left: 58px;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #666666;
+}
+
+/* Row 4: Start time -> connector line -> End time */
+.my-submitted-bookings-card p:nth-of-type(2) {
+  grid-column: 1;
+  grid-row: 4;
+  align-self: center;
+  margin: 22px 0 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.my-submitted-bookings-card::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 4;
+  align-self: center;
+  height: 8px;
+  min-width: 28px;
+  margin: 22px 14px 0;
+  background-image:
+    radial-gradient(circle, #121214 3px, transparent 3.5px),
+    radial-gradient(circle, #121214 3px, transparent 3.5px),
+    linear-gradient(#c8c8c4, #c8c8c4);
+  background-size: 8px 8px, 8px 8px, calc(100% - 8px) 1px;
+  background-position: left center, right center, center;
+  background-repeat: no-repeat;
+}
+
+.my-submitted-bookings-card p:nth-of-type(3) {
+  grid-column: 3;
+  grid-row: 4;
+  align-self: center;
+  justify-self: end;
+  margin: 22px 0 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: #111111;
+  white-space: nowrap;
+}
+
+/* Responsive mobile layout */
+@media (max-width: 480px) {
+  .my-submitted-bookings-card {
+    padding: 18px 18px 20px;
+    border-radius: 24px;
+  }
+
+  .my-submitted-bookings-card h2 {
+    margin-top: 16px;
+    padding-left: 52px;
+    font-size: 1.2rem;
+  }
+
+  .my-submitted-bookings-card h2::before {
+    width: 40px;
+    height: 40px;
+  }
+
+  .my-submitted-bookings-card p:nth-of-type(1) {
+    padding-left: 52px;
+    font-size: 0.9rem;
+  }
+
+  .my-submitted-bookings-card p:nth-of-type(2),
+  .my-submitted-bookings-card p:nth-of-type(3) {
+    margin-top: 18px;
+    font-size: 1rem;
+  }
+
+  .my-submitted-bookings-card::after {
+    margin: 18px 10px 0;
+    min-width: 20px;
+  }
+}
