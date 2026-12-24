@@ -1,5 +1,5 @@
 import { mockBooking }from "./mockBooking.js";
-import { checkSlotOverlap } from"./timeUtils.js"
+import { checkSlotOverlap } from"../utils/timeUtils.js"
 
 console.log(checkSlotOverlap({
         venueId: 2,

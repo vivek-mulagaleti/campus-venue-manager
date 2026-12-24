@@ -1,11 +1,25 @@
 import React, { useState } from "react";
 import { mockVenues } from "../data/mockVenues";
 import VenueCard from "../components/VenueCard";
+import BookingForm from "../components/BookingForm";
 import "../components/styles/RequesterDashboard.css";
+import { mockBooking } from "../data/mockBooking";
 
 function RequesterDashboard() {
   const [totalVenues, setTotalVenues] = useState(mockVenues);
   const [selectedType, setSelectedType] = useState("ALL");
+  const [selectedVenue, setSelectedVenue] = useState(null);
+  const [bookings, setBookings] = useState(mockBooking);
+
+  function onRequest(venue) {
+    setSelectedVenue(venue);
+  }
+
+  function onSubmitBooking(data) {
+    data.status="PENDING"
+    setBookings([...bookings, data]);
+    setSelectedVenue(null);
+  }
 
   const availableVenues =
     selectedType === "ALL"
@@ -43,13 +57,22 @@ function RequesterDashboard() {
       <div className="availableVenues-container">
         {availableVenues.length ? (
           availableVenues.map((venue) => (
-            <VenueCard key={venue.id} venue={venue} />
+            <VenueCard key={venue.id} venue={venue} onRequest={onRequest} />
           ))
         ) : (
           <div className="not-found">
             <p>Venues Not Found</p>
           </div>
         )}
+
+        {selectedVenue ? (
+          <BookingForm
+            venue={selectedVenue}
+            existingBookings={bookings}
+            onSubmitBooking={onSubmitBooking}
+            onCancel={() => setSelectedVenue(null)}
+          />
+        ) : null}
       </div>
     </div>
   );
