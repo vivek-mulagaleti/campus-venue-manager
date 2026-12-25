@@ -1,108 +1,435 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { mockVenues } from "../data/mockVenues";
+import { mockBooking } from "../data/mockBooking";
 import VenueCard from "../components/VenueCard";
 import BookingForm from "../components/BookingForm";
-import "../components/styles/RequesterDashboard.css";
-import { mockBooking } from "../data/mockBooking";
 import RequestCard from "../components/RequestCard";
+import { formatLocalDate, getUpcomingDays } from "../utils/slotUtils";
+import "../components/styles/RequesterDashboard.css";
+import logo from "../assets/logo.jpg";
+
+const NAV_ITEMS = [
+  { id: "DASHBOARD", label: "Dashboard" },
+  { id: "BOOKINGS", label: "Bookings" },
+  { id: "VENUES", label: "Venues" },
+  { id: "REQUESTS", label: "Requests" },
+  { id: "APPROVALS", label: "Approvals" },
+];
+
+const VIEW_META = {
+  DASHBOARD: { title: "Dashboard", crumb: "Overview" },
+  BOOKINGS: { title: "Bookings", crumb: "New Booking" },
+  VENUES: { title: "Venues", crumb: "Room Directory" },
+  REQUESTS: { title: "Requests", crumb: "My Submitted Requests" },
+  APPROVALS: { title: "Approvals", crumb: "Admin Queue" },
+};
+
+function NavIcon({ id }) {
+  if (id === "DASHBOARD") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
+    );
+  }
+  if (id === "BOOKINGS") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </svg>
+    );
+  }
+  if (id === "VENUES") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M9 11h.01M15 11h.01" />
+      </svg>
+    );
+  }
+  if (id === "REQUESTS") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+        <path d="M14 2v5h5M9 13h6M9 17h4" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8.5 12.5 2.3 2.3 4.7-5.3" />
+    </svg>
+  );
+}
 
 function RequesterDashboard() {
-  const [totalVenues, setTotalVenues] = useState(mockVenues);
-  const [selectedType, setSelectedType] = useState("ALL");
-  const [selectedVenue, setSelectedVenue] = useState(null);
+  const [totalVenues] = useState(mockVenues);
   const [bookings, setBookings] = useState(mockBooking);
-  const [mode, setMode] = useState("VENUES");
 
-  function onRequest(venue) {
-    setSelectedVenue(venue);
-  }
+  const [mode, setMode] = useState("BOOKINGS");
+  const [selectedType, setSelectedType] = useState("ALL");
+  const [selectedDate, setSelectedDate] = useState(() => formatLocalDate());
+  const [selectedVenue, setSelectedVenue] = useState(null);
+  const [selectedSlots, setSelectedSlots] = useState([]);
+  const [feedback, setFeedback] = useState(null);
 
-  function onSubmitBooking(data) {
-    setBookings((prev) => [...prev, data]);
-    setSelectedVenue(null);
-  }
+  const today = formatLocalDate();
+  const upcomingDays = getUpcomingDays(7);
+  const isCustomDate = !upcomingDays.some(
+    (day) => day.dateStr === selectedDate,
+  );
 
-  const availableVenues =
+  // Keep locked venues visible so they render as disabled "Inactive" cards
+  const filteredVenues =
     selectedType === "ALL"
-      ? totalVenues.filter((venue) => {
-          return venue.isLocked != true;
-        })
-      : totalVenues.filter((venue) => {
-          return venue.isLocked != true && venue.type === selectedType;
+      ? totalVenues
+      : totalVenues.filter((venue) => venue.type === selectedType);
+
+  function clearSelection() {
+    setSelectedVenue(null);
+    setSelectedSlots([]);
+  }
+
+  function handleModeChange(nextMode) {
+    setMode(nextMode);
+    setFeedback(null);
+    if (nextMode !== "BOOKINGS") {
+      clearSelection();
+    }
+  }
+
+  function handleTypeChange(e) {
+    setSelectedType(e.target.value);
+    setFeedback(null);
+    clearSelection();
+  }
+
+  function handleDateChange(dateStr) {
+    if (!dateStr) return;
+    setSelectedDate(dateStr);
+    setFeedback(null);
+    clearSelection();
+  }
+
+  function handleReset() {
+    setSelectedType("ALL");
+    setSelectedDate(formatLocalDate());
+    setFeedback(null);
+    clearSelection();
+  }
+
+  function handleToggleSlot(venue, slot) {
+    if (venue.isLocked) return;
+
+    setFeedback(null);
+
+    // Selecting a slot on another venue clears the previous room's selection
+    if (selectedVenue?.id !== venue.id) {
+      setSelectedVenue(venue);
+      setSelectedSlots([slot]);
+      return;
+    }
+
+    const sorted = [...selectedSlots].sort((a, b) =>
+      a.startTime.localeCompare(b.startTime),
+    );
+    const existingIndex = sorted.findIndex((s) => s.id === slot.id);
+
+    // Clicking an already-selected pill deselects it
+    if (existingIndex !== -1) {
+      let nextSlots;
+      if (existingIndex === 0 || existingIndex === sorted.length - 1) {
+        nextSlots = sorted.filter((s) => s.id !== slot.id);
+      } else {
+        // Removing a middle slot trims from that point onward to prevent gaps
+        nextSlots = sorted.slice(0, existingIndex);
+        setFeedback({
+          type: "info",
+          text: "Removed the middle slot and trimmed later pills to keep your time range consecutive.",
         });
+      }
+
+      setSelectedSlots(nextSlots);
+      if (nextSlots.length === 0) {
+        setSelectedVenue(null);
+      }
+      return;
+    }
+
+    if (sorted.length === 0) {
+      setSelectedSlots([slot]);
+      return;
+    }
+
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+    const isAdjacent =
+      slot.endTime === first.startTime || slot.startTime === last.endTime;
+
+    if (isAdjacent) {
+      const nextSlots = [...sorted, slot].sort((a, b) =>
+        a.startTime.localeCompare(b.startTime),
+      );
+      setSelectedSlots(nextSlots);
+    } else {
+      setSelectedSlots([slot]);
+      setFeedback({
+        type: "info",
+        text: "Slots must be consecutive—started a new selection from the clicked time.",
+      });
+    }
+  }
+
+  function handleSubmitBooking(newBooking) {
+    setBookings((prev) => [...prev, newBooking]);
+    clearSelection();
+    setFeedback({
+      type: "success",
+      text: "Booking request submitted as PENDING. You can track it under Requests.",
+    });
+  }
+
+  const activeMeta = VIEW_META[mode] || VIEW_META.BOOKINGS;
 
   return (
-    <div>
-      <div className="filter-container">
-        <button onClick={() => {setSelectedType("ALL")
-          setMode("VENUES")
-        }} className="filter-btn">
-          All
-        </button>
-        <button
-          onClick={() => {setSelectedType("AUDITORIUM")
-            setMode("VENUES")
-          }}
-          className="filter-btn"
-        >
-          AUDITORIUM
-        </button>
-        <button
-          onClick={() => {setSelectedType("CLASSROOM")
-            setMode("VENUES")
-          }}
-          className="filter-btn"
-        >
-          CLASSROOM
-        </button>
-
-        <button onClick={() => {setSelectedType("LAB")
-          setMode("VENUES")
-        }} className="filter-btn">
-          LAB
-        </button>
-
-        <button className="filter-btn" onClick={() => setMode("REQUESTS")}>
-          My Submitted Requests
-        </button>
-      </div>
-    { mode === "VENUES" ? (
-      <div className="availableVenues-container">
-        {availableVenues.length ? (
-          availableVenues.map((venue) => (
-            <VenueCard key={venue.id} venue={venue} onRequest={onRequest} />
-          ))
-        ) : (
-          <div className="not-found">
-            <p>Venues Not Found</p>
+    <div className="campus-layout">
+      <aside className="campus-sidebar" aria-label="Main navigation">
+        <div className="campus-brand">
+          <div className="brand-logo">
+            <img src={logo} alt="Anurag University" />
           </div>
-        )}
-      </div>
-      ) : null
-    }
-      {mode === "REQUESTS" ? (
-        <div className="my-submitted-request-container availableVenues-container">
-          {bookings.length ? (
-            bookings.map((booking) => (
-              <RequestCard key={booking.bookingId} booking={booking} totalVenues={totalVenues}/>
-            ))
-          ) : (
-            <div className="not-found">
-              <p>No Venues Requested</p>
-            </div>
-          )}
         </div>
-      ) : null}
 
-      {selectedVenue ? (
-        <BookingForm
-          key={selectedVenue.id}
-          venue={selectedVenue}
-          existingBookings={bookings}
-          onSubmitBooking={onSubmitBooking}
-          onCancel={() => setSelectedVenue(null)}
-        />
-      ) : null}
+        <nav className="sidebar-nav">
+          {NAV_ITEMS.map((item) => {
+            const isActive = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`sidebar-link ${isActive ? "is-active" : ""}`}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => handleModeChange(item.id)}
+              >
+                <span className="sidebar-icon">
+                  <NavIcon id={item.id} />
+                </span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+
+      <main className="campus-main">
+        <header className="campus-header">
+          <h1 className="page-title">{activeMeta.title}</h1>
+          <p className="page-breadcrumb">
+            Home <span>&gt;</span>{" "}
+            <strong className="breadcrumb-current">{activeMeta.crumb}</strong>
+          </p>
+        </header>
+
+        {mode === "BOOKINGS" ? (
+          <>
+            <section
+              className="filter-toolbar"
+              aria-label="Filter venues and date"
+            >
+              <div className="filter-controls">
+                <select
+                  className="filter-select"
+                  aria-label="Filter by venue type"
+                  value={selectedType}
+                  onChange={handleTypeChange}
+                >
+                  <option value="ALL">All Venues</option>
+                  <option value="CLASSROOM">Classroom</option>
+                  <option value="LAB">Lab</option>
+                  <option value="AUDITORIUM">Auditorium</option>
+                </select>
+
+                <label
+                  className={`date-custom-pill ${isCustomDate ? "is-active" : ""}`}
+                  htmlFor="custom-date-picker"
+                >
+                  <span>Custom</span>
+                  <input
+                    id="custom-date-picker"
+                    type="date"
+                    className="date-custom-input"
+                    min={today}
+                    value={selectedDate}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                  />
+                </label>
+
+                <div
+                  className="date-strip"
+                  role="group"
+                  aria-label="Quick date selector"
+                >
+                  {upcomingDays.map((day) => {
+                    const isSelected = selectedDate === day.dateStr;
+                    return (
+                      <button
+                        key={day.key}
+                        type="button"
+                        className={`date-pill ${isSelected ? "is-active" : ""}`}
+                        aria-pressed={isSelected}
+                        onClick={() => handleDateChange(day.dateStr)}
+                      >
+                        {day.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button type="button" className="reset-btn" onClick={handleReset}>
+                ↺ Reset
+              </button>
+            </section>
+
+            {feedback ? (
+              <div
+                className={`feedback-banner feedback-banner--${feedback.type}`}
+                role={feedback.type === "success" ? "status" : "note"}
+              >
+                <span>{feedback.text}</span>
+                <button
+                  type="button"
+                  className="feedback-dismiss"
+                  aria-label="Dismiss notice"
+                  onClick={() => setFeedback(null)}
+                >
+                  ×
+                </button>
+              </div>
+            ) : null}
+
+            <div className="booking-workspace">
+              <section className="venues-column" aria-label="Available venues">
+                <div className="slot-legend" aria-label="Slot status legend">
+                  <span className="legend-item">
+                    <span
+                      className="legend-swatch legend-swatch--available"
+                      aria-hidden="true"
+                    />
+                    Available
+                  </span>
+                  <span className="legend-item">
+                    <span
+                      className="legend-swatch legend-swatch--selected"
+                      aria-hidden="true"
+                    />
+                    Selected
+                  </span>
+                  <span className="legend-item">
+                    <span
+                      className="legend-swatch legend-swatch--approved"
+                      aria-hidden="true"
+                    />
+                    Approved
+                  </span>
+                  <span className="legend-item">
+                    <span
+                      className="legend-swatch legend-swatch--pending"
+                      aria-hidden="true"
+                    />
+                    Pending
+                  </span>
+                  <span className="legend-item">
+                    <span
+                      className="legend-swatch legend-swatch--unavailable"
+                      aria-hidden="true"
+                    />
+                    Past / Inactive
+                  </span>
+                </div>
+
+                {filteredVenues.length > 0 ? (
+                  filteredVenues.map((venue) => (
+                    <VenueCard
+                      key={venue.id}
+                      venue={venue}
+                      selectedDate={selectedDate}
+                      existingBookings={bookings}
+                      isSelectedVenue={selectedVenue?.id === venue.id}
+                      selectedSlots={
+                        selectedVenue?.id === venue.id ? selectedSlots : []
+                      }
+                      onToggleSlot={handleToggleSlot}
+                    />
+                  ))
+                ) : (
+                  <div className="empty-state-card">
+                    <p>No venues match the selected category.</p>
+                  </div>
+                )}
+              </section>
+
+              <BookingForm
+                key={selectedVenue?.id ?? "empty"}
+                venue={selectedVenue}
+                selectedDate={selectedDate}
+                selectedSlots={selectedSlots}
+                existingBookings={bookings}
+                onSubmitBooking={handleSubmitBooking}
+                onCancel={() => {
+                  setFeedback(null);
+                  clearSelection();
+                }}
+              />
+            </div>
+          </>
+        ) : null}
+
+        {mode === "REQUESTS" ? (
+          <section
+            className="requests-section"
+            aria-label="My submitted requests"
+          >
+            {bookings.length > 0 ? (
+              <div className="requests-grid">
+                {bookings.map((booking) => (
+                  <RequestCard
+                    key={booking.bookingId}
+                    booking={booking}
+                    totalVenues={totalVenues}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="empty-state-card">
+                <p>No venues requested yet.</p>
+              </div>
+            )}
+          </section>
+        ) : null}
+
+        {mode === "DASHBOARD" || mode === "VENUES" || mode === "APPROVALS" ? (
+          <section className="placeholder-panel">
+            <h2>{activeMeta.title}</h2>
+            <p>
+              This section is queued for upcoming phases (Admin approvals,
+              student feed, and Supabase integration). Head to{" "}
+              <button
+                type="button"
+                className="inline-link-btn"
+                onClick={() => handleModeChange("BOOKINGS")}
+              >
+                Bookings
+              </button>{" "}
+              to request a room slot.
+            </p>
+          </section>
+        ) : null}
+      </main>
     </div>
   );
 }

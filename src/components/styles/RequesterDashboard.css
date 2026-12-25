@@ -1,164 +1,504 @@
-/* Page background & base typography */
-body {
-  margin: 0;
-  background-color: #f5f5f3;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #1a1a1a;
+:root {
+  --brand: #5b21b6;
+  --brand-hover: #4c1d95;
+  --brand-soft: #f5f3ff;
+  --sidebar-bg: #0f172a;
+  --sidebar-active: #1e293b;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-subtle: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --approved-bg: #f0fdf4;
+  --approved-accent: #16a34a;
+  --approved-text: #15803d;
+  --pending-bg: #fffbeb;
+  --pending-accent: #d97706;
+  --pending-text: #b45309;
+  --unavailable-bg: #f1f5f9;
 }
 
-/* Styles your unnamed outer <div> around .filter-container */
-div:has(> .filter-container) {
+.campus-layout {
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
   min-height: 100vh;
-  padding: 40px 20px 64px;
-  box-sizing: border-box;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  overflow-x: clip;
 }
 
-/* Toolbar container */
-.filter-container {
+/* Deep slate sidebar */
+.campus-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--sidebar-bg);
+  color: #f8fafc;
+  padding: 1.25rem 0.85rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Full-width Anurag University logo container */
+.campus-brand {
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto 28px;
-  padding: 8px;
-  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-logo {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  overflow: hidden;
   background-color: #ffffff;
-  border: 1px solid #ecece9;
-  border-radius: 999px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  padding: 0.45rem 0.65rem;
+  box-sizing: border-box;
 }
 
-/* LoadVenues primary pill button */
-.load-venue {
-  margin-right: auto;
-  padding: 11px 22px;
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
+.brand-logo img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.62rem 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link:hover {
+  background: var(--sidebar-hover);
+  color: #f1f5f9;
+}
+
+.sidebar-link.is-active {
+  background: var(--sidebar-active);
   color: #ffffff;
-  background-color: #121214;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(18, 18, 20, 0.14);
-  transition: background-color 0.18s ease, transform 0.1s ease;
-}
-
-.load-venue:hover {
-  background-color: #28282b;
-}
-
-.load-venue:active {
-  transform: scale(0.98);
-}
-
-/* Filter pill buttons (All, AUDITORIUM, CLASSROOM) */
-.filter-btn {
-  padding: 10px 16px;
-  font-family: inherit;
-  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: #555555;
-  background-color: #f5f5f3;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+  box-shadow: inset 3px 0 0 #a78bfa;
 }
 
-.filter-btn:hover {
-  color: #111111;
-  background-color: #eaeae6;
-}
-
-.filter-btn:active {
-  transform: scale(0.97);
-}
-
-/* Highlights the clicked filter while it holds focus */
-.filter-btn:focus {
-  outline: none;
-  color: #111111;
-  background-color: #eaeae6;
-  border-color: #121214;
-}
-
-/* Keyboard focus accessibility */
-.load-venue:focus-visible,
-.filter-btn:focus-visible {
-  outline: 2px solid #521b1b;
+.sidebar-link:focus-visible {
+  outline: 2px solid #a78bfa;
   outline-offset: 2px;
 }
 
-/* Venue cards stack */
-.availableVenues-container {
+.sidebar-icon {
+  display: inline-flex;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.sidebar-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Main workspace — keep free of overflow: hidden/auto so sticky works */
+.campus-main {
+  padding: 1.5rem 1.75rem 2.5rem;
+  min-width: 0;
+}
+
+.campus-header {
+  margin-bottom: 1.15rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.page-breadcrumb {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.page-breadcrumb span {
+  margin: 0 0.28rem;
+  color: #cbd5e1;
+}
+
+.breadcrumb-current {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Borderless filter toolbar sitting cleanly on the page canvas */
+.filter-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-bottom: 1.1rem;
+}
+
+.filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Neutral gray dropdown — no permanent purple ring */
+.filter-select {
+  height: 36px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.filter-select:hover {
+  border-color: #94a3b8;
+}
+
+.date-custom-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.81rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-custom-pill.is-active {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: #ffffff;
+}
+
+.date-custom-pill.is-active .date-custom-input {
+  color-scheme: dark;
+}
+
+.date-custom-input {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.date-custom-input:focus {
+  outline: none;
+}
+
+.date-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.date-pill {
+  height: 36px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.81rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.date-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.date-pill.is-active {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.reset-btn {
+  height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.reset-btn:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.filter-select:focus-visible,
+.date-pill:focus-visible,
+.reset-btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Inline feedback banners */
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 9px;
+  margin-bottom: 1rem;
+  font-size: 0.83rem;
+  font-weight: 500;
+}
+
+.feedback-banner--success {
+  background: var(--approved-bg);
+  box-shadow: inset 3px 0 0 var(--approved-accent);
+  color: var(--approved-text);
+}
+
+.feedback-banner--info {
+  background: var(--brand-soft);
+  box-shadow: inset 3px 0 0 var(--brand);
+  color: var(--brand);
+}
+
+.feedback-dismiss {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+
+/* Minimal one-line color legend above venues */
+.slot-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  flex-wrap: wrap;
+  padding: 0 0.15rem 0.15rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  white-space: nowrap;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.legend-swatch--available {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+}
+
+.legend-swatch--selected {
+  background: var(--brand);
+}
+
+.legend-swatch--approved {
+  background: var(--approved-bg);
+  box-shadow: inset 3px 0 0 var(--approved-accent);
+}
+
+.legend-swatch--pending {
+  background: var(--pending-bg);
+  box-shadow: inset 3px 0 0 var(--pending-accent);
+}
+
+.legend-swatch--unavailable {
+  background: var(--unavailable-bg);
+}
+
+/* 2-column workspace */
+.booking-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.venues-column {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  box-sizing: border-box;
+  gap: 0.85rem;
+  min-width: 0;
 }
 
-/* Keep cards and .not-found uniformly sized */
-.availableVenues-container > * {
-  width: 100%;
-  max-width: 680px;
-  box-sizing: border-box;
+/* Requests view & placeholders */
+.requests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Empty / not-found state card */
-.not-found {
-  padding: 56px 24px;
+.empty-state-card,
+.placeholder-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 2rem 1.5rem;
+  color: var(--text-secondary);
+}
+
+.empty-state-card {
   text-align: center;
-  background-color: #ffffff;
-  border: 1px dashed #d6d6d2;
-  border-radius: 28px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
 
-.not-found p {
+.empty-state-card p {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: #666666;
+  font-size: 0.9rem;
 }
 
-/* Responsive mobile layout */
-@media (max-width: 600px) {
-  div:has(> .filter-container) {
-    padding: 24px 16px 48px;
+.placeholder-panel h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.placeholder-panel p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.inline-link-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--brand);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Tablet / smaller laptop */
+@media (max-width: 1080px) {
+  .campus-layout {
+    grid-template-columns: 188px minmax(0, 1fr);
   }
 
-  .filter-container {
-    padding: 10px;
-    border-radius: 24px;
+  .booking-workspace {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
+@media (max-width: 960px) {
+  .booking-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile: top bar navigation */
+@media (max-width: 768px) {
+  .campus-layout {
+    grid-template-columns: 1fr;
   }
 
-  .load-venue {
-    width: 100%;
-    margin-right: 0;
-    text-align: center;
+  .campus-sidebar {
+    position: static;
+    height: auto;
+    padding: 0.85rem 1rem;
+    gap: 0.75rem;
   }
 
-  .filter-btn {
-    flex: 1 1 auto;
-    padding: 9px 10px;
-    font-size: 0.75rem;
-    text-align: center;
+  .brand-logo {
+    max-width: 220px;
   }
 
-  .not-found {
-    padding: 40px 20px;
-    border-radius: 24px;
+  .sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+  }
+
+  .sidebar-link {
+    width: auto;
+    white-space: nowrap;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .sidebar-link.is-active {
+    box-shadow: inset 0 -2px 0 #a78bfa;
+  }
+
+  .campus-main {
+    padding: 1rem;
   }
 }

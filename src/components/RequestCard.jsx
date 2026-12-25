@@ -1,18 +1,80 @@
+import { formatDateLabel, formatTime12Hour } from "../utils/slotUtils";
 import "./styles/RequestCard.css";
-function RequestCard({ booking, totalVenues }) {
-    const matchedVenue = totalVenues.find((v) => v.id === booking.venueId);
+
+function VenueTypeIcon({ type }) {
+  if (type === "LAB") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </svg>
+    );
+  }
+  if (type === "AUDITORIUM") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-5h6v5" />
+      </svg>
+    );
+  }
   return (
-    <div className="my-submitted-bookings-card">
-      <h2>
-        {matchedVenue?.name || '-'}
-      </h2>
-      <p>{matchedVenue?.block || '-'}</p>
-      <p>{booking.startTime}</p>
-      <p>{booking.endTime}</p>
-      <p>{booking.status}</p>
-      {booking.targetClass.length>1 ? <p>Target Class:{booking.targetClass}</p> : null}
-      
-    </div>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="M9 9h6M9 13h6M9 17h3" />
+    </svg>
+  );
+}
+
+function RequestCard({ booking, totalVenues }) {
+  const matchedVenue = totalVenues.find((v) => v.id === booking.venueId);
+  const statusKey = String(booking.status || "PENDING").toLowerCase();
+  const statusLabel = statusKey.charAt(0).toUpperCase() + statusKey.slice(1);
+  const cleanTarget = booking.targetClass?.trim();
+
+  const dateText = booking.date ? formatDateLabel(booking.date) : "Date not set";
+  const startText = formatTime12Hour(booking.startTime) || booking.startTime || "—";
+  const endText = formatTime12Hour(booking.endTime) || booking.endTime || "—";
+
+  return (
+    <article className={`request-card request-card--${statusKey}`}>
+      <header className="request-card-top">
+        <span className="request-date">{dateText}</span>
+        <span className={`request-status request-status--${statusKey}`}>
+          <span className="request-status-dot" aria-hidden="true" />
+          {statusLabel}
+        </span>
+      </header>
+
+      <div className="request-venue-row">
+        <div className="request-venue-icon">
+          <VenueTypeIcon type={matchedVenue?.type} />
+        </div>
+        <div className="request-venue-info">
+          <h2 className="request-venue-name">
+            {matchedVenue?.name || "Unknown Venue"}
+          </h2>
+          <p className="request-venue-block">
+            {matchedVenue?.block || "—"}
+          </p>
+        </div>
+      </div>
+
+      {booking.purpose ? (
+        <p className="request-purpose">{booking.purpose}</p>
+      ) : null}
+
+      {cleanTarget ? (
+        <p className="request-target-tag" title="Targeted Group">
+          {cleanTarget}
+        </p>
+      ) : null}
+
+      <div className="request-time-row" aria-label={`From ${startText} to ${endText}`}>
+        <span className="request-time">{startText}</span>
+        <span className="request-time-line" aria-hidden="true" />
+        <span className="request-time">{endText}</span>
+      </div>
+    </article>
   );
 }
 

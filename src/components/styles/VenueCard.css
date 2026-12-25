@@ -1,122 +1,245 @@
 .venue-card {
-  /* Layout & Box Model */
-  display: grid;
-  grid-template-columns: 1fr auto;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.venue-card.is-locked {
+  background: #fafbfc;
+  border-color: var(--border-color, #e2e8f0);
+}
+
+/* Header hierarchy: venue name + badge on top, block & capacity muted beneath */
+.venue-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+}
+
+.venue-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.venue-title-row {
+  display: flex;
   align-items: center;
-  column-gap: 24px;
-  row-gap: 2px;
-  position: relative;
-  width: 100%;
-  max-width: 680px;
-  padding: 56px 24px 24px; /* Top space clears the status badge */
-  box-sizing: border-box;
-  background-color: #ffffff;
-  border: 1px solid #f0f0f0;
-  border-radius: 28px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 10px 40px rgba(0, 0, 0, 0.06);
-
-  /* Typography */
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #1a1a1a;
+  gap: 0.55rem;
+  flex-wrap: wrap;
 }
 
-/* Top-Right Badge - Slots available indicator */
-.venue-card::after {
-  content: "5 Slots left";
-  position: absolute;
-  top: 20px;
-  right: 24px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #ffffff;
-  background-color: #521b1b;
-  padding: 4px 14px;
-  border-radius: 100px;
-}
-
-/* Main venue title */
 .venue-name {
-  grid-column: 1;
-  grid-row: 1;
-  position: relative;
   margin: 0;
-  padding-left: 58px;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: #111111;
-}
-
-/* Circular venue icon */
-.venue-name::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background-color: #e63923;
-  background-image: radial-gradient(circle, transparent 40%, rgba(255, 255, 255, 0.15) 100%);
-}
-
-/* Subtitle under venue name */
-.venue-type {
-  grid-column: 1;
-  grid-row: 2;
-  margin: 0;
-  padding-left: 58px;
-  font-size: 0.95rem;
-  line-height: 1.3;
-  font-weight: 400;
-  color: #666666;
-}
-
-/* Right column: Capacity & Block */
-.venue-capacity {
-  grid-column: 2;
-  grid-row: 1;
-  margin: 0;
-  text-align: right;
-  font-size: 1.35rem;
-  line-height: 1.25;
-  font-weight: 700;
-  color: #111111;
-}
-
-.venue-block {
-  grid-column: 2;
-  grid-row: 2;
-  margin: 0;
-  text-align: right;
-  font-size: 0.95rem;
-  line-height: 1.3;
-  font-weight: 400;
-  color: #666666;
-}
-
-/* Full-width dark pill button */
-.venue-request-btn {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  width: 100%;
-  margin-top: 20px;
-  padding: 14px 20px;
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 600;
-  color: #ffffff;
-  background-color: #121214;
-  border: none;
+  letter-spacing: -0.01em;
+  color: var(--text-primary, #0f172a);
+}
+
+.venue-card.is-locked .venue-name {
+  color: var(--text-muted, #64748b);
+}
+
+.venue-meta {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.venue-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
   border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.venue-status-badge.is-active {
+  background: var(--approved-bg, #f0fdf4);
+  color: var(--approved-text, #15803d);
+}
+
+.venue-status-badge.is-inactive {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* Morning / Afternoon / Evening rows */
+.slot-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.slot-group-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.slot-group-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
+}
+
+.slot-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* Base pill (transparent 1px border keeps flat pills aligned with bordered pills) */
+.slot-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 44px;
+  padding: 0.42rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary, #0f172a);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   cursor: pointer;
-  transition: background-color 0.18s ease, transform 0.1s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease,
+    box-shadow 0.14s ease, color 0.14s ease;
 }
 
-.venue-request-btn:hover {
-  background-color: #28282b;
+.slot-pill:focus-visible {
+  outline: 2px solid var(--brand, #5b21b6);
+  outline-offset: 2px;
 }
 
-.venue-request-btn:active {
-  transform: scale(0.98);
+.slot-time {
+  font-size: 0.79rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.slot-status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.67rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.slot-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* 1. Available — crisp border reserved mainly for clickable open slots */
+.slot-pill--available {
+  background: #ffffff;
+  border-color: var(--border-strong, #cbd5e1);
+  color: var(--text-primary, #0f172a);
+}
+
+.slot-pill--available .slot-time {
+  font-weight: 600;
+}
+
+.slot-pill--available:hover:not(:disabled) {
+  border-color: var(--brand, #5b21b6);
+  background: var(--brand-soft, #f5f3ff);
+  color: var(--brand, #5b21b6);
+}
+
+/* 2. Selected */
+.slot-pill--selected {
+  background: var(--brand, #5b21b6);
+  border-color: var(--brand, #5b21b6);
+  color: #ffffff;
+}
+
+.slot-pill--selected .slot-time {
+  font-weight: 600;
+}
+
+.slot-pill--selected:hover:not(:disabled) {
+  background: var(--brand-hover, #4c1d95);
+  border-color: var(--brand-hover, #4c1d95);
+}
+
+.slot-pill--selected .slot-status-text {
+  color: #fef08a;
+}
+
+.slot-pill--selected .slot-status-dot {
+  background: #facc15;
+}
+
+/* 3. Pending — soft tint + subtle left accent bar + dot (still clickable) */
+.slot-pill--pending {
+  background: var(--pending-bg, #fffbeb);
+  border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--pending-accent, #d97706);
+  color: var(--pending-text, #b45309);
+}
+
+.slot-pill--pending .slot-status-dot {
+  background: var(--pending-accent, #d97706);
+}
+
+.slot-pill--pending:hover:not(:disabled) {
+  background: #fef3c7;
+  box-shadow: inset 3px 0 0 #b45309;
+}
+
+/* 4. Approved — soft tint + subtle left accent bar + dot (disabled) */
+.slot-pill--approved {
+  background: var(--approved-bg, #f0fdf4);
+  border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--approved-accent, #16a34a);
+  color: var(--approved-text, #15803d);
+  cursor: not-allowed;
+}
+
+.slot-pill--approved .slot-status-dot {
+  background: var(--approved-accent, #16a34a);
+}
+
+/* 5. Past & 6. Locked — flat borderless light gray */
+.slot-pill--past,
+.slot-pill--locked {
+  background: var(--unavailable-bg, #f1f5f9);
+  border-color: transparent;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .venue-card {
+    padding: 0.9rem 1rem;
+  }
+
+  .slot-group-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .slot-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
 }

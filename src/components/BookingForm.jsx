@@ -1,100 +1,240 @@
 import { useState } from "react";
 import { checkSlotOverlap } from "../utils/timeUtils";
+import {
+  formatDateLabel,
+  formatLocalDate,
+  formatTime12Hour,
+  getCurrentLocalTime,
+} from "../utils/slotUtils";
 import "./styles/BookingForm.css";
-function BookingForm({ venue, existingBookings, onSubmitBooking, onCancel }) {
+
+function BookingForm({
+  venue,
+  selectedDate,
+  selectedSlots = [],
+  existingBookings = [],
+  onSubmitBooking,
+  onCancel,
+}) {
   const [error, setError] = useState("");
 
-  //this function is to take the inputs from the form and
-  //checking the conflict and adding the data.
+  if (!venue || selectedSlots.length === 0) {
+    return (
+      <aside
+        className="booking-panel booking-panel--empty"
+        aria-label="Request Booking"
+      >
+        <div className="booking-panel-header">
+          <h2>Request Booking</h2>
+        </div>
 
-  function handleForm(e) {
+        <div className="booking-empty-state">
+          <div className="booking-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+            </svg>
+          </div>
+          <p className="booking-empty-title">No time slots selected</p>
+          <p className="booking-empty-text">
+            Select one or more consecutive slots on an active venue to start a
+            booking request.
+          </p>
+        </div>
+      </aside>
+    );
+  }
+
+  const sortedSlots = [...selectedSlots].sort((a, b) =>
+    a.startTime.localeCompare(b.startTime)
+  );
+  const startTime = sortedSlots[0].startTime;
+  const endTime = sortedSlots[sortedSlots.length - 1].endTime;
+  const slotLabels = sortedSlots.map((s) => s.label).join(", ");
+  const timeRangeLabel = `${formatTime12Hour(startTime)} - ${formatTime12Hour(endTime)}`;
+  const dateLabel = formatDateLabel(selectedDate);
+
+  const overlap = checkSlotOverlap(
+    {
+      venueId: venue.id,
+      date: selectedDate,
+      startTime,
+      endTime,
+    },
+    existingBookings
+  );
+
+  function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData.entries());
-    data.venueId = venue.id;
 
-    const cleanPurpose = data.purpose.trim();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const cleanPurpose = String(formData.get("purpose") ?? "").trim();
+    const cleanTargetClass = String(formData.get("targetClass") ?? "").trim();
 
     if (!cleanPurpose) {
       setError("Purpose cannot be empty or spaces only.");
       return;
     }
 
-    // Save the trimmed values back so extra spaces don't get stored
-    data.purpose = cleanPurpose;
-    data.targetClass = data.targetClass.trim();
-
-    if (data.date < getTodayDate()) {
-      setError("You cant book to past dates");
+    if (venue.isLocked) {
+      setError("This venue is currently locked and cannot be booked.");
       return;
     }
 
-    if (data.endTime <= data.startTime) {
-      setError("End time must be after starting time ");
+    const today = formatLocalDate();
+    if (
+      selectedDate < today ||
+      (selectedDate === today && startTime <= getCurrentLocalTime())
+    ) {
+      setError("This time slot has already passed. Pick an upcoming slot.");
       return;
     }
-    const status = checkSlotOverlap(data, existingBookings);
-    if (status.hasApprovedConflict) {
-      setError("This Time Slot is Approved to Another one");
+
+    if (endTime <= startTime) {
+      setError("End time must be after starting time.");
       return;
     }
-    data.status = "PENDING";
-    data.bookingId = crypto.randomUUID();
-    onSubmitBooking(data);
+
+    const latestOverlap = checkSlotOverlap(
+      {
+        venueId: venue.id,
+        date: selectedDate,
+        startTime,
+        endTime,
+      },
+      existingBookings
+    );
+
+    if (latestOverlap.hasApprovedConflict) {
+      setError("This time slot is already approved for another request.");
+      return;
+    }
+
+    const newBooking = {
+      bookingId: crypto.randomUUID(),
+      venueId: venue.id,
+      date: selectedDate,
+      startTime,
+      endTime,
+      purpose: cleanPurpose,
+      targetClass: cleanTargetClass,
+      status: "PENDING",
+    };
+
+    onSubmitBooking(newBooking);
+    form.reset();
   }
 
-  //this function to prevent selecting previous dates.
-
-  function getTodayDate() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const date = String(now.getDate()).padStart(2, "0");
-    return `${year}-${month}-${date}`;
-  }
   return (
-    <div className="booking-form">
-      <div className="venue-info">
-        <h2>{venue.name}</h2>
-        <p>Capacity:{venue.capacity}</p>
-        <p>Block:{venue.block}</p>
+    <aside className="booking-panel" aria-label="Request Booking">
+      <div className="booking-panel-header">
+        <h2>Request Booking</h2>
       </div>
-      <form onSubmit={handleForm}>
-        <label htmlFor="date">Date</label>
-        <input
-          type="date"
-          name="date"
-          id="date"
-          min={getTodayDate()}
-          required
-        />
 
-        <div className="form-time">
-          <label htmlFor="startTime">Start Time</label>
-          <input type="time" name="startTime" id="startTime" required />
-
-          <label htmlFor="endTime">End Time</label>
-          <input type="time" name="endTime" id="endTime" required />
+      <form className="booking-panel-form" onSubmit={handleSubmit}>
+        <div className="booking-field">
+          <label htmlFor="booking-venue-name">Class / Venue Name</label>
+          <input
+            id="booking-venue-name"
+            type="text"
+            className="booking-readonly-input"
+            value={venue.name}
+            readOnly
+          />
         </div>
 
-        <label htmlFor="purpose">Purpose</label>
-        <input type="text" name="purpose" id="purpose" required />
+        <div className="booking-field">
+          <label htmlFor="booking-capacity">Capacity</label>
+          <input
+            id="booking-capacity"
+            type="text"
+            className="booking-readonly-input"
+            value={`${venue.capacity} Seats`}
+            readOnly
+          />
+        </div>
 
-        <label htmlFor="targetClass">Target Class</label>
-        <input type="text" name="targetClass" id="targetClass" />
+        <div className="booking-field">
+          <label htmlFor="booking-block">Block</label>
+          <input
+            id="booking-block"
+            type="text"
+            className="booking-readonly-input"
+            value={venue.block}
+            readOnly
+          />
+        </div>
 
-        <button type="submit">Request Slot</button>
-        <button onClick={onCancel} type="button">
-          Cancel
-        </button>
+        <div className="booking-field">
+          <span className="booking-field-label">Selected Time Slots</span>
+          <div className="booking-slot-summary">
+            <p className="booking-slot-range">
+              {timeRangeLabel}{" "}
+              <span className="booking-slot-chips">({slotLabels})</span>
+            </p>
+            <p className="booking-slot-date">{dateLabel}</p>
+          </div>
+        </div>
+
+        {overlap.hasPendingConflict ? (
+          <div className="booking-notice booking-notice--pending" role="status">
+            Another pending request overlaps this time slot. You can still
+            submit; the Admin will decide priority.
+          </div>
+        ) : null}
+
+        <div className="booking-field">
+          <label htmlFor="booking-purpose">Purpose</label>
+          <textarea
+            id="booking-purpose"
+            name="purpose"
+            className="booking-textarea"
+            rows={3}
+            placeholder="e.g., Guest Lecture on AI, Extra Class / Workshop"
+            required
+          />
+        </div>
+
+        <div className="booking-field">
+          <label htmlFor="booking-target-class">Targeted Group</label>
+          <textarea
+            id="booking-target-class"
+            name="targetClass"
+            className="booking-textarea"
+            rows={2}
+            placeholder="e.g., 3rd Year CSE - Section B, Engineering Students"
+          />
+        </div>
+
+        {error ? (
+          <div className="booking-notice booking-notice--error" role="alert">
+            {error}
+          </div>
+        ) : null}
+
+        <div className="booking-actions">
+          <button
+            type="submit"
+            className="booking-btn booking-btn--primary"
+            disabled={overlap.hasApprovedConflict || Boolean(venue.isLocked)}
+          >
+            Request Booking
+          </button>
+          <button
+            type="button"
+            className="booking-btn booking-btn--secondary"
+            onClick={() => {
+              setError("");
+              onCancel?.();
+            }}
+          >
+            Cancel
+          </button>
+        </div>
       </form>
-      {error ? (
-        <div className="show-error">
-          <p className="error">{error}</p>
-        </div>
-      ) : null}
-    </div>
+    </aside>
   );
 }
 
