@@ -15,7 +15,9 @@ function VenueCard({
   onToggleSlot,
 }) {
   const isLocked = Boolean(venue.isLocked);
-  const isToday = selectedDate === formatLocalDate();
+  const today = formatLocalDate();
+  const isPastDate = selectedDate < today;
+  const isToday = selectedDate === today;
   const currentTime = getCurrentLocalTime();
 
   function getSlotState(slot) {
@@ -23,7 +25,7 @@ function VenueCard({
       return { status: "locked", label: "", disabled: true };
     }
 
-    if (isToday && slot.startTime <= currentTime) {
+    if (isPastDate || (isToday && slot.startTime <= currentTime)) {
       return { status: "past", label: "", disabled: true };
     }
 

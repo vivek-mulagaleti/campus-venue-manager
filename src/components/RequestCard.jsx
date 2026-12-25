@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { formatDateLabel, formatTime12Hour } from "../utils/slotUtils";
 import "./styles/RequestCard.css";
 
@@ -25,15 +26,38 @@ function VenueTypeIcon({ type }) {
   );
 }
 
-function RequestCard({ booking, totalVenues }) {
+function RequestCard({ booking, totalVenues, onCancelBooking }) {
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+
   const matchedVenue = totalVenues.find((v) => v.id === booking.venueId);
   const statusKey = String(booking.status || "PENDING").toLowerCase();
   const statusLabel = statusKey.charAt(0).toUpperCase() + statusKey.slice(1);
   const cleanTarget = booking.targetClass?.trim();
+  const canCancel = booking.status === "PENDING" && Boolean(onCancelBooking);
 
   const dateText = booking.date ? formatDateLabel(booking.date) : "Date not set";
   const startText = formatTime12Hour(booking.startTime) || booking.startTime || "—";
   const endText = formatTime12Hour(booking.endTime) || booking.endTime || "—";
+
+  async function handleConfirmCancel() {
+    if (isCancelling) return;
+    setCancelError("");
+    setIsCancelling(true);
+
+    try {
+      const result = await onCancelBooking(booking.bookingId);
+      if (!result?.ok) {
+        setCancelError(result?.error || "Could not cancel this request.");
+        setConfirmingCancel(false);
+        return;
+      }
+      setConfirmingCancel(false);
+    } finally {
+      setIsCancelling(false);
+    }
+  }
 
   return (
     <article className={`request-card request-card--${statusKey}`}>
@@ -69,10 +93,63 @@ function RequestCard({ booking, totalVenues }) {
         </p>
       ) : null}
 
-      <div className="request-time-row" aria-label={`From ${startText} to ${endText}`}>
-        <span className="request-time">{startText}</span>
-        <span className="request-time-line" aria-hidden="true" />
-        <span className="request-time">{endText}</span>
+      <div className="request-card-bottom">
+        <div
+          className="request-time-row"
+          aria-label={`From ${startText} to ${endText}`}
+        >
+          <span className="request-time">{startText}</span>
+          <span className="request-time-line" aria-hidden="true" />
+          <span className="request-time">{endText}</span>
+        </div>
+
+        {cancelError ? (
+          <p className="request-cancel-error" role="alert">
+            {cancelError}
+          </p>
+        ) : null}
+
+        {canCancel ? (
+          <div className="request-card-actions">
+            {confirmingCancel ? (
+              <div className="request-confirm-row">
+                <span className="request-confirm-label">Cancel request?</span>
+                <div className="request-confirm-btns">
+                  <button
+                    type="button"
+                    className="request-action-btn request-action-btn--ghost"
+                    disabled={isCancelling}
+                    onClick={() => {
+                      setConfirmingCancel(false);
+                      setCancelError("");
+                    }}
+                  >
+                    Keep
+                  </button>
+                  <button
+                    type="button"
+                    className="request-action-btn request-action-btn--danger"
+                    disabled={isCancelling}
+                    onClick={handleConfirmCancel}
+                  >
+                    {isCancelling ? "Cancelling..." : "Yes, cancel"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="request-action-btn request-action-btn--cancel"
+                onClick={() => {
+                  setCancelError("");
+                  setConfirmingCancel(true);
+                }}
+              >
+                Cancel Request
+              </button>
+            )}
+          </div>
+        ) : null}
       </div>
     </article>
   );

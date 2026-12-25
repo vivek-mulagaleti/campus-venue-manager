@@ -1,10 +1,16 @@
-import { useState } from "react";
-import { mockVenues } from "../data/mockVenues";
-import { mockBooking } from "../data/mockBooking";
+import { useEffect, useState } from "react";
 import VenueCard from "../components/VenueCard";
 import BookingForm from "../components/BookingForm";
 import RequestCard from "../components/RequestCard";
 import { formatLocalDate, getUpcomingDays } from "../utils/slotUtils";
+import {
+  cancelBooking,
+  createBooking,
+  fetchAllBookings,
+  fetchBookingsByDate,
+  fetchVenues,
+  getBookingErrorMessage,
+} from "../services/bookingService";
 import "../components/styles/RequesterDashboard.css";
 import logo from "../assets/logo.jpg";
 
@@ -14,6 +20,14 @@ const NAV_ITEMS = [
   { id: "VENUES", label: "Venues" },
   { id: "REQUESTS", label: "Requests" },
   { id: "APPROVALS", label: "Approvals" },
+];
+
+const REQUEST_FILTERS = [
+  { id: "ALL", label: "All" },
+  { id: "PENDING", label: "Pending" },
+  { id: "APPROVED", label: "Approved" },
+  { id: "REJECTED", label: "Rejected" },
+  { id: "CANCELLED", label: "Cancelled" },
 ];
 
 const VIEW_META = {
@@ -67,8 +81,20 @@ function NavIcon({ id }) {
 }
 
 function RequesterDashboard() {
-  const [totalVenues] = useState(mockVenues);
-  const [bookings, setBookings] = useState(mockBooking);
+  const [totalVenues, setTotalVenues] = useState([]);
+  const [venuesLoading, setVenuesLoading] = useState(true);
+  const [venuesError, setVenuesError] = useState("");
+
+  const [dailyBookings, setDailyBookings] = useState([]);
+  const [dailyLoading, setDailyLoading] = useState(true);
+  const [dailyError, setDailyError] = useState("");
+
+  const [allBookings, setAllBookings] = useState([]);
+  const [requestsLoading, setRequestsLoading] = useState(false);
+  const [requestsError, setRequestsError] = useState("");
+  const [requestStatusFilter, setRequestStatusFilter] = useState("ALL");
+
+  const [retryCount, setRetryCount] = useState(0);
 
   const [mode, setMode] = useState("BOOKINGS");
   const [selectedType, setSelectedType] = useState("ALL");
@@ -80,14 +106,123 @@ function RequesterDashboard() {
   const today = formatLocalDate();
   const upcomingDays = getUpcomingDays(7);
   const isCustomDate = !upcomingDays.some(
-    (day) => day.dateStr === selectedDate,
+    (day) => day.dateStr === selectedDate
   );
+
+  // 1. Load venues once on mount (or on Retry)
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadVenues() {
+      setVenuesLoading(true);
+      setVenuesError("");
+
+      const { data, error } = await fetchVenues();
+      if (ignore) return;
+
+      if (error) {
+        setVenuesError(getBookingErrorMessage(error));
+        setTotalVenues([]);
+      } else {
+        setTotalVenues(data);
+      }
+      setVenuesLoading(false);
+    }
+
+    loadVenues();
+    return () => {
+      ignore = true;
+    };
+  }, [retryCount]);
+
+  // 2. Load bookings for the selected date (prevents fast-click race conditions)
+  useEffect(() => {
+    if (mode !== "BOOKINGS") return;
+    let ignore = false;
+
+    async function loadDailyBookings() {
+      setDailyLoading(true);
+      setDailyError("");
+
+      const { data, error } = await fetchBookingsByDate(selectedDate);
+      if (ignore) return;
+
+      if (error) {
+        setDailyError(getBookingErrorMessage(error));
+        setDailyBookings([]);
+      } else {
+        setDailyBookings(data);
+      }
+      setDailyLoading(false);
+    }
+
+    loadDailyBookings();
+    return () => {
+      ignore = true;
+    };
+  }, [selectedDate, mode, retryCount]);
+
+  // 3. Load all requests when switching to the Requests tab
+  useEffect(() => {
+    if (mode !== "REQUESTS") return;
+    let ignore = false;
+
+    async function loadAllBookings() {
+      setRequestsLoading(true);
+      setRequestsError("");
+
+      const { data, error } = await fetchAllBookings();
+      if (ignore) return;
+
+      if (error) {
+        setRequestsError(getBookingErrorMessage(error));
+        setAllBookings([]);
+      } else {
+        setAllBookings(data);
+      }
+      setRequestsLoading(false);
+    }
+
+    loadAllBookings();
+    return () => {
+      ignore = true;
+    };
+  }, [mode, retryCount]);
+
+  // Auto-dismiss toast notifications after 5 seconds
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => {
+      setFeedback(null);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
 
   // Keep locked venues visible so they render as disabled "Inactive" cards
   const filteredVenues =
     selectedType === "ALL"
       ? totalVenues
       : totalVenues.filter((venue) => venue.type === selectedType);
+
+  const statusCounts = allBookings.reduce(
+    (acc, booking) => {
+      acc.ALL += 1;
+      const key = String(booking.status || "").toUpperCase();
+      if (acc[key] !== undefined) {
+        acc[key] += 1;
+      }
+      return acc;
+    },
+    { ALL: 0, PENDING: 0, APPROVED: 0, REJECTED: 0, CANCELLED: 0 }
+  );
+
+  const filteredRequests =
+    requestStatusFilter === "ALL"
+      ? allBookings
+      : allBookings.filter(
+          (booking) =>
+            String(booking.status || "").toUpperCase() === requestStatusFilter
+        );
 
   function clearSelection() {
     setSelectedVenue(null);
@@ -123,11 +258,10 @@ function RequesterDashboard() {
   }
 
   function handleToggleSlot(venue, slot) {
-    if (venue.isLocked) return;
+    if (venue.isLocked || dailyLoading || venuesLoading) return;
 
     setFeedback(null);
 
-    // Selecting a slot on another venue clears the previous room's selection
     if (selectedVenue?.id !== venue.id) {
       setSelectedVenue(venue);
       setSelectedSlots([slot]);
@@ -135,17 +269,15 @@ function RequesterDashboard() {
     }
 
     const sorted = [...selectedSlots].sort((a, b) =>
-      a.startTime.localeCompare(b.startTime),
+      a.startTime.localeCompare(b.startTime)
     );
     const existingIndex = sorted.findIndex((s) => s.id === slot.id);
 
-    // Clicking an already-selected pill deselects it
     if (existingIndex !== -1) {
       let nextSlots;
       if (existingIndex === 0 || existingIndex === sorted.length - 1) {
         nextSlots = sorted.filter((s) => s.id !== slot.id);
       } else {
-        // Removing a middle slot trims from that point onward to prevent gaps
         nextSlots = sorted.slice(0, existingIndex);
         setFeedback({
           type: "info",
@@ -172,7 +304,7 @@ function RequesterDashboard() {
 
     if (isAdjacent) {
       const nextSlots = [...sorted, slot].sort((a, b) =>
-        a.startTime.localeCompare(b.startTime),
+        a.startTime.localeCompare(b.startTime)
       );
       setSelectedSlots(nextSlots);
     } else {
@@ -184,16 +316,60 @@ function RequesterDashboard() {
     }
   }
 
-  function handleSubmitBooking(newBooking) {
-    setBookings((prev) => [...prev, newBooking]);
+  async function handleSubmitBooking(draftBooking) {
+    const { data, error } = await createBooking(draftBooking);
+
+    if (error) {
+      return { ok: false, error: getBookingErrorMessage(error) };
+    }
+
+    if (data.date === selectedDate) {
+      setDailyBookings((prev) => [...prev, data]);
+    }
     clearSelection();
     setFeedback({
       type: "success",
-      text: "Booking request submitted as PENDING. You can track it under Requests.",
+      text: "Booking request saved as Pending.",
+      actionLabel: "View Requests",
+      actionType: "VIEW_PENDING_REQUESTS",
     });
+    return { ok: true };
+  }
+
+  async function handleCancelBooking(bookingId) {
+    const { data, error } = await cancelBooking(bookingId);
+
+    if (error) {
+      const message = getBookingErrorMessage(error);
+      setFeedback({ type: "error", text: message });
+      return { ok: false, error: message };
+    }
+
+    setAllBookings((prev) =>
+      prev.map((item) => (item.bookingId === bookingId ? data : item))
+    );
+    setDailyBookings((prev) =>
+      prev.map((item) => (item.bookingId === bookingId ? data : item))
+    );
+    setFeedback({
+      type: "success",
+      text: "Request cancelled. That slot is available again.",
+    });
+    return { ok: true };
+  }
+
+  function handleToastAction() {
+    if (feedback?.actionType === "VIEW_PENDING_REQUESTS") {
+      setRequestStatusFilter("PENDING");
+      setMode("REQUESTS");
+      clearSelection();
+      setFeedback(null);
+    }
   }
 
   const activeMeta = VIEW_META[mode] || VIEW_META.BOOKINGS;
+  const isBookingsBusy = venuesLoading || dailyLoading;
+  const bookingsError = venuesError || dailyError;
 
   return (
     <div className="campus-layout">
@@ -295,23 +471,6 @@ function RequesterDashboard() {
               </button>
             </section>
 
-            {feedback ? (
-              <div
-                className={`feedback-banner feedback-banner--${feedback.type}`}
-                role={feedback.type === "success" ? "status" : "note"}
-              >
-                <span>{feedback.text}</span>
-                <button
-                  type="button"
-                  className="feedback-dismiss"
-                  aria-label="Dismiss notice"
-                  onClick={() => setFeedback(null)}
-                >
-                  ×
-                </button>
-              </div>
-            ) : null}
-
             <div className="booking-workspace">
               <section className="venues-column" aria-label="Available venues">
                 <div className="slot-legend" aria-label="Slot status legend">
@@ -352,13 +511,31 @@ function RequesterDashboard() {
                   </span>
                 </div>
 
-                {filteredVenues.length > 0 ? (
+                {bookingsError ? (
+                  <div
+                    className="empty-state-card state-card--error"
+                    role="alert"
+                  >
+                    <p>{bookingsError}</p>
+                    <button
+                      type="button"
+                      className="retry-btn"
+                      onClick={() => setRetryCount((n) => n + 1)}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : isBookingsBusy ? (
+                  <div className="empty-state-card" role="status">
+                    <p>Loading venue availability...</p>
+                  </div>
+                ) : filteredVenues.length > 0 ? (
                   filteredVenues.map((venue) => (
                     <VenueCard
                       key={venue.id}
                       venue={venue}
                       selectedDate={selectedDate}
-                      existingBookings={bookings}
+                      existingBookings={dailyBookings}
                       isSelectedVenue={selectedVenue?.id === venue.id}
                       selectedSlots={
                         selectedVenue?.id === venue.id ? selectedSlots : []
@@ -378,7 +555,7 @@ function RequesterDashboard() {
                 venue={selectedVenue}
                 selectedDate={selectedDate}
                 selectedSlots={selectedSlots}
-                existingBookings={bookings}
+                existingBookings={dailyBookings}
                 onSubmitBooking={handleSubmitBooking}
                 onCancel={() => {
                   setFeedback(null);
@@ -394,16 +571,75 @@ function RequesterDashboard() {
             className="requests-section"
             aria-label="My submitted requests"
           >
-            {bookings.length > 0 ? (
-              <div className="requests-grid">
-                {bookings.map((booking) => (
-                  <RequestCard
-                    key={booking.bookingId}
-                    booking={booking}
-                    totalVenues={totalVenues}
-                  />
-                ))}
+            {venuesError || requestsError ? (
+              <div className="empty-state-card state-card--error" role="alert">
+                <p>{venuesError || requestsError}</p>
+                <button
+                  type="button"
+                  className="retry-btn"
+                  onClick={() => setRetryCount((n) => n + 1)}
+                >
+                  Retry
+                </button>
               </div>
+            ) : venuesLoading || requestsLoading ? (
+              <div className="empty-state-card" role="status">
+                <p>Loading submitted requests...</p>
+              </div>
+            ) : allBookings.length > 0 ? (
+              <>
+                <div
+                  className="requests-filter-bar"
+                  role="group"
+                  aria-label="Filter requests by status"
+                >
+                  {REQUEST_FILTERS.map((filter) => {
+                    const isActive = requestStatusFilter === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        className={`requests-filter-pill ${
+                          isActive ? "is-active" : ""
+                        }`}
+                        aria-pressed={isActive}
+                        onClick={() => setRequestStatusFilter(filter.id)}
+                      >
+                        <span>{filter.label}</span>
+                        <span className="requests-filter-count">
+                          {statusCounts[filter.id]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {filteredRequests.length > 0 ? (
+                  <div className="requests-grid">
+                    {filteredRequests.map((booking) => (
+                      <RequestCard
+                        key={booking.bookingId}
+                        booking={booking}
+                        totalVenues={totalVenues}
+                        onCancelBooking={handleCancelBooking}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-state-card">
+                    <p>
+                      No {requestStatusFilter.toLowerCase()} requests found.
+                    </p>
+                    <button
+                      type="button"
+                      className="inline-link-btn requests-reset-link"
+                      onClick={() => setRequestStatusFilter("ALL")}
+                    >
+                      Show all requests
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="empty-state-card">
                 <p>No venues requested yet.</p>
@@ -416,8 +652,8 @@ function RequesterDashboard() {
           <section className="placeholder-panel">
             <h2>{activeMeta.title}</h2>
             <p>
-              This section is queued for upcoming phases (Admin approvals,
-              student feed, and Supabase integration). Head to{" "}
+              This section is queued for upcoming phases (Auth &amp; Admin
+              approvals). Head to{" "}
               <button
                 type="button"
                 className="inline-link-btn"
@@ -430,6 +666,36 @@ function RequesterDashboard() {
           </section>
         ) : null}
       </main>
+
+      {feedback ? (
+        <div
+          className={`toast-notification toast-notification--${feedback.type}`}
+          role={feedback.type === "error" ? "alert" : "status"}
+          aria-live={feedback.type === "error" ? "assertive" : "polite"}
+        >
+          <span className="toast-accent-dot" aria-hidden="true" />
+          <div className="toast-body">
+            <p className="toast-message">{feedback.text}</p>
+            {feedback.actionLabel ? (
+              <button
+                type="button"
+                className="toast-action-btn"
+                onClick={handleToastAction}
+              >
+                {feedback.actionLabel} →
+              </button>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="toast-dismiss"
+            aria-label="Dismiss notification"
+            onClick={() => setFeedback(null)}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -299,19 +299,6 @@
   outline-offset: 2px;
 }
 
-/* Inline feedback banners */
-.feedback-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 0.9rem;
-  border-radius: 9px;
-  margin-bottom: 1rem;
-  font-size: 0.83rem;
-  font-weight: 500;
-}
-
 .feedback-banner--success {
   background: var(--approved-bg);
   box-shadow: inset 3px 0 0 var(--approved-accent);
@@ -500,5 +487,195 @@
 
   .campus-main {
     padding: 1rem;
+  }
+}
+.state-card--error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.retry-btn {
+  margin-top: 0.75rem;
+  padding: 0.48rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background: #ffffff;
+  color: #b91c1c;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry-btn:hover {
+  background: #fee2e2;
+}
+
+
+/* Requests status filter bar */
+.requests-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.05rem;
+}
+
+.requests-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-secondary, #475569);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.requests-filter-pill:hover {
+  border-color: var(--border-strong, #cbd5e1);
+  color: var(--text-primary, #0f172a);
+}
+
+.requests-filter-pill.is-active {
+  border-color: var(--text-primary, #0f172a);
+  background: var(--text-primary, #0f172a);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.requests-filter-pill:focus-visible {
+  outline: 2px solid var(--brand, #5b21b6);
+  outline-offset: 2px;
+}
+
+.requests-filter-count {
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--bg-muted, #f1f5f9);
+  color: var(--text-muted, #64748b);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.requests-filter-pill.is-active .requests-filter-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+.requests-reset-link {
+  margin-top: 0.6rem;
+}
+
+/* Fixed bottom-right toast (always visible regardless of scroll depth) */
+.toast-notification {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: min(380px, calc(100vw - 2rem));
+  padding: 0.85rem 0.95rem;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22),
+    0 2px 6px rgba(15, 23, 42, 0.12);
+  animation: toast-slide-up 0.2s ease-out;
+}
+
+@keyframes toast-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-accent-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 0.34rem;
+  flex-shrink: 0;
+}
+
+.toast-notification--success .toast-accent-dot {
+  background: #22c55e;
+}
+
+.toast-notification--info .toast-accent-dot {
+  background: #a78bfa;
+}
+
+.toast-notification--error .toast-accent-dot {
+  background: #ef4444;
+}
+
+.toast-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.toast-message {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #f8fafc;
+}
+
+.toast-action-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #c4b5fd;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toast-action-btn:hover {
+  color: #ddd6fe;
+  text-decoration: underline;
+}
+
+.toast-dismiss {
+  border: 0;
+  padding: 0 0.2rem;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-dismiss:hover {
+  color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  .toast-notification {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: auto;
   }
 }

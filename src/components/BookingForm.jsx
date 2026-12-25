@@ -17,6 +17,7 @@ function BookingForm({
   onCancel,
 }) {
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!venue || selectedSlots.length === 0) {
     return (
@@ -64,8 +65,9 @@ function BookingForm({
     existingBookings
   );
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setError("");
 
     const form = e.currentTarget;
@@ -112,19 +114,26 @@ function BookingForm({
       return;
     }
 
-    const newBooking = {
-      bookingId: crypto.randomUUID(),
-      venueId: venue.id,
-      date: selectedDate,
-      startTime,
-      endTime,
-      purpose: cleanPurpose,
-      targetClass: cleanTargetClass,
-      status: "PENDING",
-    };
+    setIsSubmitting(true);
+    try {
+      const result = await onSubmitBooking({
+        venueId: venue.id,
+        date: selectedDate,
+        startTime,
+        endTime,
+        purpose: cleanPurpose,
+        targetClass: cleanTargetClass,
+      });
 
-    onSubmitBooking(newBooking);
-    form.reset();
+      if (!result?.ok) {
+        setError(result?.error || "Could not submit booking request.");
+        return;
+      }
+
+      form.reset();
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -193,6 +202,7 @@ function BookingForm({
             className="booking-textarea"
             rows={3}
             placeholder="e.g., Guest Lecture on AI, Extra Class / Workshop"
+            disabled={isSubmitting}
             required
           />
         </div>
@@ -205,6 +215,7 @@ function BookingForm({
             className="booking-textarea"
             rows={2}
             placeholder="e.g., 3rd Year CSE - Section B, Engineering Students"
+            disabled={isSubmitting}
           />
         </div>
 
@@ -218,13 +229,18 @@ function BookingForm({
           <button
             type="submit"
             className="booking-btn booking-btn--primary"
-            disabled={overlap.hasApprovedConflict || Boolean(venue.isLocked)}
+            disabled={
+              isSubmitting ||
+              overlap.hasApprovedConflict ||
+              Boolean(venue.isLocked)
+            }
           >
-            Request Booking
+            {isSubmitting ? "Submitting..." : "Request Booking"}
           </button>
           <button
             type="button"
             className="booking-btn booking-btn--secondary"
+            disabled={isSubmitting}
             onClick={() => {
               setError("");
               onCancel?.();
