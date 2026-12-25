@@ -37,8 +37,11 @@ function RequestCard({ booking, totalVenues, onCancelBooking }) {
   const cleanTarget = booking.targetClass?.trim();
   const canCancel = booking.status === "PENDING" && Boolean(onCancelBooking);
 
-  const dateText = booking.date ? formatDateLabel(booking.date) : "Date not set";
-  const startText = formatTime12Hour(booking.startTime) || booking.startTime || "—";
+  const dateText = booking.date
+    ? formatDateLabel(booking.date)
+    : "Date not set";
+  const startText =
+    formatTime12Hour(booking.startTime) || booking.startTime || "—";
   const endText = formatTime12Hour(booking.endTime) || booking.endTime || "—";
 
   async function handleConfirmCancel() {
@@ -77,9 +80,7 @@ function RequestCard({ booking, totalVenues, onCancelBooking }) {
           <h2 className="request-venue-name">
             {matchedVenue?.name || "Unknown Venue"}
           </h2>
-          <p className="request-venue-block">
-            {matchedVenue?.block || "—"}
-          </p>
+          <p className="request-venue-block">{matchedVenue?.block || "—"}</p>
         </div>
       </div>
 
@@ -91,6 +92,21 @@ function RequestCard({ booking, totalVenues, onCancelBooking }) {
         <p className="request-target-tag" title="Targeted Group">
           {cleanTarget}
         </p>
+      ) : null}
+
+      {(statusKey === "rejected" || statusKey === "revoked") &&
+      booking.rejectionReason?.trim() ? (
+        <div
+          className={`request-rejection-note ${
+            statusKey === "revoked" ? "is-revoked" : ""
+          }`}
+          role="note"
+        >
+          <span className="request-rejection-label">
+            {statusKey === "revoked" ? "Revoked Reason" : "Reason"}
+          </span>
+          <p className="request-rejection-text">{booking.rejectionReason}</p>
+        </div>
       ) : null}
 
       <div className="request-card-bottom">

@@ -312,3 +312,60 @@
   background: #b91c1c;
   border-color: #b91c1c;
 }
+
+
+.request-rejection-note {
+  padding: 0.52rem 0.68rem;
+  border-radius: 7px;
+  background: #fef2f2;
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+.request-rejection-label {
+  display: block;
+  margin-bottom: 0.14rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b91c1c;
+}
+
+.request-rejection-text {
+  margin: 0;
+  font-size: 0.77rem;
+  font-weight: 500;
+  line-height: 1.38;
+  color: #7f1d1d;
+  overflow-wrap: anywhere;
+}
+.request-status--revoked {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.request-status--revoked .request-status-dot {
+  background: #ea580c;
+}
+
+.request-card--revoked {
+  background: #fffcf9;
+}
+
+.request-card--revoked .request-time {
+  color: var(--text-muted, #64748b);
+  text-decoration: line-through;
+}
+
+.request-rejection-note.is-revoked {
+  background: #fff7ed;
+  box-shadow: inset 3px 0 0 #ea580c;
+}
+
+.request-rejection-note.is-revoked .request-rejection-label {
+  color: #c2410c;
+}
+
+.request-rejection-note.is-revoked .request-rejection-text {
+  color: #7c2d12;
+}
